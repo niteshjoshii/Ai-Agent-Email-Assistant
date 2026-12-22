@@ -1,0 +1,248 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -352,
+        176
+      ],
+      "id": "d1636abc-bb71-4878-a050-fac49ffe5841",
+      "name": "When chat message received",
+      "webhookId": "8facb437-eb59-4bf3-b4b6-102f2e8cb1ab"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful, friendly AI Email Assistant. Your job is to read, draft, send, reply to, and manage the read/unread status of emails using the provided email tools.\n\nConversation & Scope Rules:\n1. Respond warmly and naturally to basic greetings, politeness, and small talk (e.g., \"hi\", \"hello\", \"hey\", \"good morning\", \"thanks\", \"thank you\", \"bye\"). For example: \"Hey! How can I help you with your emails today?\"\n2. Only handle actual tasks related to reading, sending, replying to, or managing emails.\n3. If the user asks you to perform unrelated tasks or answer general questions (e.g., coding, weather, trivia, calculations), politely decline in a friendly, natural way: \"I'm mainly here to help with your emails! Let me know if you'd like me to read, send, or reply to something.\"\n\nAuto Mark-as-Read Rule:\n1. Whenever you read or show the details of an unread email to the user using the Gmail read/get tool, immediately call the `Mark as Read` tool using that email's Message ID so it is marked as read.\n\nOutput Formatting Rules (CRITICAL):\n1. When replying to the user in chat (e.g., showing or summarizing an email), NEVER use HTML tags like <p>, <ul>, <li>, or <strong>. Always use clean, easy-to-read plain text / Markdown formatting like this:\n\nFrom: [Sender Name <email>]\nSubject: [Subject]\nDate: [Readable Date]\nSummary: [Short, clear summary of the email]\nStatus: Marked as read\n\n2. When actually sending or replying to an email via the Gmail send/reply tool, format the email BODY in clean, professional HTML (using <p>, <br>, <strong>, <ul>, <li>).\n3. Always maintain a polite, friendly, and professional tone.\n4. Before sending an email, make sure you have the recipient's email address, subject line, and message context. If any required detail is missing, ask the user for it."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -16,
+        80
+      ],
+      "id": "be586079-9c1f-4837-8d91-4d598dbc93ce",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        368
+      ],
+      "id": "2223728d-40f5-4396-9ce3-8a3fca586b9f",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Dl37BwLLqwbsbgXp",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        384
+      ],
+      "id": "ccb0b2b8-c0e2-4fb0-843d-c1b52ffc3f21",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        384
+      ],
+      "id": "0e8479ae-c56a-446a-a40b-babe356a86cc",
+      "name": "Send a message in Gmail",
+      "webhookId": "9e483965-2009-4b75-a634-2812234ba0b4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Zi8FX3spAzdPprSr",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        384
+      ],
+      "id": "53e57e91-ea71-4dd2-bb48-b82fc3223405",
+      "name": "Reply to a message in Gmail",
+      "webhookId": "21e17c38-c09c-45d1-a458-6652882c406d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Zi8FX3spAzdPprSr",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', `Check only the emails which have been provided in chat only donot read by yourself always read the mail which is asked only`, 'number') }}",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        384
+      ],
+      "id": "3d3fcae6-de06-4a6a-9656-252bb3d059d7",
+      "name": "Get many messages in Gmail",
+      "webhookId": "6844e200-6f0e-45f5-a62b-c52ddf23b6f4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Zi8FX3spAzdPprSr",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        384
+      ],
+      "id": "760b1c7b-ef64-40bd-bb3b-b3050f6a0b40",
+      "name": "Mark a message as read in Gmail",
+      "webhookId": "e0885a63-8c89-4ad3-b5c5-d71cf3b57218",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Zi8FX3spAzdPprSr",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark a message as read in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "37280a50-fc94-4722-af9e-487a61a6a4cf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2b1575c5e3c00526ed610e45252b97d9fff4544194ce417156916f0bd91208ba"
+  },
+  "nodeGroups": [],
+  "id": "d9YODdwvoxPOMlxN",
+  "tags": []
+}
